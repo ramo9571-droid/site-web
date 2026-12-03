@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMP Nicollin Technicentre Est Européen — Poste de Supervision</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      width: 100vw;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background-color: #0b0e14;
+      color: #f3f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+
+    .font-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .supervision-card {
+      background-color: #121722;
+      border: 1px solid #1f2736;
+    }
+
+    .shift-pill-M {
+      background-color: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+    .shift-dot-M { background-color: #22c55e; }
+
+    .shift-pill-S {
+      background-color: rgba(234, 179, 8, 0.16);
+      color: #facc15;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+    }
+    .shift-dot-S { background-color: #eab308; }
+
+    .shift-pill-N {
+      background-color: rgba(239, 68, 68, 0.17);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.48);
+    }
+    .shift-dot-N { background-color: #ef4444; }
+
+    .shift-pill-HD {
+      background-color: rgba(163, 230, 53, 0.14);
+      color: #bef264;
+      border: 1px solid rgba(163, 230, 53, 0.35);
+    }
+
+    .situation-1-badge {
+      background-color: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+    .situation-2-badge {
+      background-color: rgba(6, 182, 212, 0.2);
+      color: #22d3ee;
+      border: 1px solid rgba(34, 211, 238, 0.65);
+      box-shadow: 0 0 22px rgba(6, 182, 212, 0.22);
+    }
+
+    @keyframes frostPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.75; }
+    }
+    .animate-frost {
+      animation: frostPulse 2.4s ease-in-out infinite;
+    }
+
+    .modal-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .modal-scroll::-webkit-scrollbar-track { background: #0b0e14; }
+    .modal-scroll::-webkit-scrollbar-thumb { background: #263145; border-radius: 9999px; }
+
+    #imageViewerModal.is-fullscreen {
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+    }
+    #imageViewerModal.is-fullscreen > div {
+      max-width: 100vw;
+      width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+      border: 0;
+    }
+  </style>
+</head>
+<body class="bg-[#0b0e14] text-[#f3f4f6] flex flex-col justify-start px-4 py-2.5 sm:px-6 sm:py-3 gap-2.5">
+
+  <input type="file" id="logoInput" accept=".png,.jpg,.jpeg,.svg,.webp,image/png,image/jpeg,image/svg+xml,image/webp" class="hidden" />
+  <input type="file" id="docGalleryInput" accept=".png,.jpg,.jpeg,.svg,.webp,.pdf,image/png,image/jpeg,image/svg+xml,image/webp,application/pdf" multiple class="hidden" />
+
+  <!-- =====================================================================
+       1. EN-TÊTE PROFESSIONNEL : LOGO TEE (GAUCHE) + TITRE POSTE (CENTRE) + QUART 3×8 (DROITE)
+  ====================================================================== -->
+  <header class="h-[8dvh] min-h-[50px] max-h-[64px] w-full flex items-center justify-between gap-3 shrink-0">
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div id="logoDropZone"
+           title="Cliquer ou glisser-déposer un logo de poste (PNG, JPG, SVG, WebP)"
+           class="h-10 sm:h-11 px-2.5 rounded-xl supervision-card hover:border-emerald-400/60 flex items-center justify-center gap-2 transition cursor-pointer">
+        <img id="customLogoImg" src="" alt="Logo poste" class="hidden max-h-7 max-w-[100px] object-contain" />
+
+        <div id="defaultTeeLogo" class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-400/50 flex items-center justify-center text-emerald-300 font-black text-xs">
+            TEE
+          </div>
+          <div class="text-left leading-none">
+            <div class="text-xs font-black tracking-wider text-white">CONET 3×8</div>
+            <div class="text-[9px] font-semibold text-emerald-300/90 hidden sm:block mt-0.5">Pantin • 93500</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="resetLogoBtn"
+              title="Réinitialiser le logo par défaut"
+              class="hidden h-7 w-7 rounded-lg supervision-card hover:border-rose-500/60 text-slate-400 hover:text-rose-300 text-xs font-bold flex items-center justify-center transition cursor-pointer">
+        ✕
+      </button>
+    </div>
+
+    <div class="flex flex-col items-center justify-center text-center min-w-0">
+      <h1 class="text-base sm:text-xl xl:text-2xl font-extrabold tracking-tight text-white leading-tight truncate">
+        SMP Nicollin Technicentre Est Européen
+      </h1>
+      <p class="text-[10px] sm:text-xs font-medium text-slate-400 leading-tight truncate">
+        Poste de Supervision Conet 3×8 • Site de Pantin (93500)
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="supervision-card rounded-xl px-2.5 py-1.5 flex items-center gap-2.5">
+        <div class="flex flex-col items-start leading-none gap-1">
+          <span id="headerActiveShiftPill" class="px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-extrabold shift-pill-M">
+            Matinée 06h–14h
+          </span>
+          <button type="button" id="headerActiveAgentBtn"
+                  title="Modifier l'agent en poste"
+                  class="text-[10px] font-semibold text-slate-300 hover:text-emerald-300 px-0.5 cursor-pointer transition">
+            En poste : <span id="headerActiveAgentName" class="font-extrabold text-white">—</span> <span class="text-emerald-400">✎</span>
+          </button>
+        </div>
+        <div class="text-right leading-tight">
+          <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Relève dans</div>
+          <div id="headerRelieveTimer" class="font-tabular text-xs font-extrabold text-white">
+            04:00:00
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. LIGNE CENTRALE (3 COLONNES GRAND ÉCRAN) : HORLOGE + MÉTÉO + IMAGES PLANNING CONET
+  ====================================================================== -->
+  <main class="min-h-[320px] w-full grid grid-cols-12 gap-3 xl:gap-4 items-stretch shrink-0">
+
+    <section class="col-span-12 md:col-span-4 md:order-2 supervision-card rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col items-center justify-center text-center shadow-xl">
+      <div class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 mb-1">
+        Heure Officielle • Europe/Paris
+      </div>
+
+      <div class="flex items-baseline justify-center font-tabular font-extrabold text-white leading-none tracking-tight">
+        <span id="clockHours" class="text-[2.9rem] sm:text-[3.8rem] xl:text-[4.8rem] 2xl:text-[5.4rem]">17</span>
+        <span class="text-[2.5rem] sm:text-[3.3rem] xl:text-[4.2rem] 2xl:text-[4.7rem] text-slate-500 mx-1">:</span>
+        <span id="clockMinutes" class="text-[2.9rem] sm:text-[3.8rem] xl:text-[4.8rem] 2xl:text-[5.4rem]">53</span>
+        <span id="clockSeconds" class="text-base sm:text-xl xl:text-2xl 2xl:text-3xl font-bold text-slate-400 ml-1.5">00</span>
+      </div>
+
+      <div id="frenchDateLabel" class="mt-2 text-xs sm:text-base xl:text-lg 2xl:text-xl font-bold text-slate-100 capitalize">
+        Dimanche 29 novembre 2026
+      </div>
+
+      <div class="w-full max-w-xs mt-3">
+        <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+          <span>Avancement vacation</span>
+          <span id="shiftProgressLabel" class="font-tabular text-slate-300 font-semibold">Quart : 49%</span>
+        </div>
+        <div class="w-full h-1.5 bg-[#0b0e14] rounded-full overflow-hidden border border-[#1f2736]">
+          <div id="shiftProgressBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 49%"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="col-span-12 md:col-span-4 md:order-1 supervision-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-col justify-between gap-2 shadow-xl min-w-0">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-400 truncate">Météo • Pantin (93500)</h2>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a href="https://meteofrance.com/previsions-meteo-france/pantin/93500"
+             target="_blank" rel="noopener noreferrer"
+             title="Consulter Météo-France Pantin (93500) en direct"
+             class="bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 rounded-lg px-2 py-0.5 text-[11px] font-bold text-sky-300 transition">
+            Météo-France ↗
+          </a>
+          <select id="situationOverrideSelect"
+                  title="Tester ou verrouiller Situation 1 (≥ 0°C) ou Situation 2 (< 0°C)"
+                  class="bg-[#0b0e14] border border-[#1f2736] hover:border-slate-500 rounded-lg px-2 py-0.5 text-[11px] font-semibold text-slate-200 focus:outline-none cursor-pointer">
+            <option value="AUTO">Auto</option>
+            <option value="SIT1">Sit. 1</option>
+            <option value="SIT2">Sit. 2</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="weatherTempNow" class="font-tabular text-5xl font-extrabold text-white leading-none">7°</span>
+          <span id="weatherMainIcon" class="text-4xl leading-none">🌥️</span>
+        </div>
+        <div class="text-right min-w-0">
+          <div id="weatherCondNow" class="text-sm font-semibold text-slate-100">Partiellement couvert</div>
+          <div id="weatherFeelsNow" class="text-xs text-slate-400">Ressentie : 7°</div>
+        </div>
+      </div>
+
+      <div id="situationAlertBox" class="rounded-xl px-2.5 py-1.5 flex items-center gap-2 situation-1-badge">
+        <span id="situationTitleTag" class="font-tabular text-xs font-black tracking-wide uppercase shrink-0">SITUATION 1</span>
+        <span id="situationDescriptionText" class="text-xs font-semibold leading-snug">Température ≥ 0°C — Conditions normales Pantin</span>
+      </div>
+
+      <div id="weatherHourly" class="grid grid-cols-6 gap-1 text-center"></div>
+
+      <div id="weatherDaily" class="grid grid-cols-5 gap-1.5"></div>
+
+      <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400">
+        <span id="weatherSyncLabel" class="truncate">Valeurs relevées dimanche 29 novembre 2026</span>
+        <a href="https://meteofrance.com/previsions-meteo-france/pantin/93500"
+           target="_blank" rel="noopener noreferrer"
+           class="text-sky-300 hover:text-sky-200 font-semibold underline underline-offset-2 shrink-0">
+          Direct Pantin ↗
+        </a>
+      </div>
+    </aside>
+
+    <aside id="docDropZone"
+           class="col-span-12 md:col-span-4 md:order-3 supervision-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-col justify-between shadow-xl min-w-0 transition">
+
+      <div class="flex items-center justify-between gap-2 border-b border-[#1f2736] pb-1.5 shrink-0">
+        <div class="min-w-0">
+          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-400 truncate">
+            Planning &amp; programmation
+          </h2>
+          <p class="text-[10px] text-slate-400 truncate">
+            PDF ou image • Aperçu direct &amp; plein écran au clic
+          </p>
+        </div>
+
+        <button type="button" id="addDocImageBtn" hidden
+                class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-[11px] font-extrabold text-emerald-300 transition cursor-pointer shrink-0">
+          + Ajouter image
+        </button>
+      </div>
+
+      <div id="docGalleryGrid" class="hidden py-1.5 grid-cols-3 gap-2 items-stretch"></div>
+
+      <div class="w-full shrink-0 grid grid-cols-2 gap-2">
+        <div id="slotProg" class="relative h-28 sm:h-32 rounded-xl bg-[#0b0e14] border border-dashed border-[#2a354b] hover:border-emerald-400/60 flex flex-col items-center justify-center text-center text-[10px] text-slate-400 px-1 overflow-hidden cursor-pointer select-none touch-manipulation transition"></div>
+        <div id="slotPlan" class="relative h-28 sm:h-32 rounded-xl bg-[#0b0e14] border border-dashed border-[#2a354b] hover:border-emerald-400/60 flex flex-col items-center justify-center text-center text-[10px] text-slate-400 px-1 overflow-hidden cursor-pointer select-none touch-manipulation transition"></div>
+      </div>
+      <div class="flex items-center justify-between text-[10px] text-slate-400 shrink-0">
+        <span id="docCounterLabel" class="hidden">0 image importée • Aperçu plein écran au clic</span>
+        <button type="button" id="openFullConetFromBarBtn"
+                class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2 cursor-pointer">
+          Tableau complet 2026 →
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- =====================================================================
+       3. ZONE BASSE : PLANNING CONET 3×8 (JOUR EN COURS & DEMAIN)
+  ====================================================================== -->
+  <section class="w-full supervision-card rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-col justify-between shadow-xl">
+    <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#1f2736] text-xs shrink-0">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-extrabold uppercase tracking-wider text-slate-100">Planning Conet 3×8 (Poste SMP Nicollin Technicentre Est Européen)</span>
+        <span class="inline-flex items-center gap-1.5 text-slate-300">
+          <span class="w-2.5 h-2.5 rounded-full shift-dot-M"></span> Matinée (6h–14h)
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-slate-300">
+          <span class="w-2.5 h-2.5 rounded-full shift-dot-S"></span> Soirée (14h–22h)
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-slate-300">
+          <span class="w-2.5 h-2.5 rounded-full shift-dot-N"></span> Nuit (22h–6h)
+        </span>
+      </div>
+
+      <button type="button" id="openPlanningModalBtn"
+              class="px-3 py-1 rounded-lg bg-[#0b0e14] hover:bg-slate-800 border border-[#1f2736] hover:border-emerald-400/50 text-xs font-bold text-emerald-300 transition cursor-pointer shrink-0">
+        Modifier / Grille Conet 2026
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2">
+      <div id="todayConetCard" class="bg-[#0b0e14] border border-[#1f2736] rounded-xl px-3.5 py-2.5 flex flex-col justify-between min-w-0"></div>
+      <div id="tomorrowConetCard" class="bg-[#0b0e14] border border-[#1f2736] rounded-xl px-3.5 py-2.5 flex flex-col justify-between min-w-0"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       4. MODALE 1 : ÉDITION PLANNING CONET 3×8 & GRILLE NOV/DÉC 2026
+  ====================================================================== -->
+  <div id="planningModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="supervision-card rounded-2xl w-full max-w-5xl max-h-[90dvh] flex flex-col justify-between p-4 sm:p-5 shadow-2xl overflow-hidden">
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2736] pb-3 shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">
+            Planning Conet 3×8 — Édition &amp; Grille Officielle 2026
+          </h3>
+          <p class="text-xs text-slate-400">
+            5 agents (BOUMEHNA, FOUZI, HAFIANE, HAMID, SOUFYANE) + REMPLAÇANT
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="resetPdfScheduleBtn"
+                  class="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-700/50 text-xs font-bold text-rose-200 transition cursor-pointer">
+            Réinitialiser PDF
+          </button>
+          <button type="button" id="closePlanningModalBtn"
+                  class="w-8 h-8 rounded-xl bg-[#0b0e14] border border-[#1f2736] text-slate-300 hover:text-white text-sm font-bold cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 my-3 shrink-0">
+        <button type="button" id="tabQuickEdit"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">
+          Jour en cours &amp; Demain
+        </button>
+        <button type="button" id="tabNovGrid"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0b0e14] text-slate-300 border border-[#1f2736] hover:border-slate-500 cursor-pointer">
+          Grille Novembre 2026
+        </button>
+        <button type="button" id="tabDecGrid"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0b0e14] text-slate-300 border border-[#1f2736] hover:border-slate-500 cursor-pointer">
+          Grille Décembre 2026
+        </button>
+      </div>
+
+      <div id="modalDynamicBody" class="flex-1 min-h-0 overflow-auto modal-scroll pr-1"></div>
+
+      <div class="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-[#1f2736] text-xs text-slate-400 shrink-0">
+        <span>Cliquez sur une cellule (M, S, N, R, HD) pour modifier. Sauvegarde automatique locale.</span>
+        <button type="button" id="donePlanningModalBtn"
+                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white cursor-pointer">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       5. MODALE 2 : VISIONNEUSE PLEIN ÉCRAN D'IMAGE / PDF CONET
+  ====================================================================== -->
+  <div id="imageViewerModal" class="hidden fixed inset-0 bg-black/95 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-6 transition-all">
+    <div class="supervision-card rounded-2xl w-full max-w-6xl h-[92dvh] flex flex-col justify-between p-4 sm:p-5 shadow-2xl overflow-hidden">
+
+      <div class="flex items-center justify-between gap-3 border-b border-[#1f2736] pb-3 shrink-0">
+        <div class="min-w-0">
+          <h3 id="viewerImageTitle" class="text-base sm:text-lg font-extrabold text-white truncate">
+            Planning Complet Conet
+          </h3>
+          <p id="viewerImageMeta" class="text-xs text-slate-400">
+            Aperçu haute définition
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="viewerFullscreenBtn"
+                  class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-xs font-bold text-sky-200 transition cursor-pointer">
+            ⛶ Tout l'écran
+          </button>
+          <button type="button" id="viewerReplaceBtn"
+                  class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-bold text-emerald-200 transition cursor-pointer">
+            Remplacer
+          </button>
+          <button type="button" id="viewerDeleteBtn"
+                  class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-xs font-bold text-rose-200 transition cursor-pointer">
+            Supprimer
+          </button>
+          <button type="button" id="closeImageViewerBtn"
+                  class="w-9 h-9 rounded-xl bg-[#0b0e14] border border-[#1f2736] text-slate-300 hover:text-white text-sm font-bold cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 my-3 bg-[#0b0e14] border border-[#1f2736] rounded-xl flex items-center justify-center overflow-auto modal-scroll p-2">
+        <img id="viewerFullImage" src="" alt="Aperçu planning Conet" class="hidden max-w-full max-h-full object-contain rounded-lg shadow-lg" />
+        <iframe id="viewerFullPdf" src="" title="Aperçu PDF Conet" class="hidden w-full h-full rounded-lg border-0 bg-white"></iframe>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#1f2736] text-xs text-slate-400 shrink-0">
+        <span>Cliquez sur une case PDF ou image pour l'afficher sur tout l'écran (Échap pour quitter).</span>
+        <button type="button" id="doneImageViewerBtn"
+                class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white cursor-pointer">
+          Fermer l'aperçu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       6. MODALE 3 : MODIFICATION SIMPLE DE L'AGENT EN POSTE
+  ====================================================================== -->
+  <div id="agentEditModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="supervision-card rounded-2xl w-full max-w-md flex flex-col gap-4 p-4 sm:p-5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 border-b border-[#1f2736] pb-2.5">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Modifier l'agent en poste</h3>
+          <p id="agentEditContextLabel" class="text-xs text-slate-400 mt-0.5">—</p>
+        </div>
+        <button type="button" id="closeAgentEditModalBtn"
+                class="w-8 h-8 rounded-xl bg-[#0b0e14] border border-[#1f2736] text-slate-300 hover:text-white text-sm font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sélection rapide</span>
+        <div id="agentQuickChoices" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="agentCustomNameInput" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          Nom de l'agent ou du remplaçant
+        </label>
+        <input type="text" id="agentCustomNameInput" maxlength="40"
+               placeholder="Ex. : REMPLAÇANT, DUPONT..."
+               class="w-full rounded-xl bg-[#0b0e14] border border-[#2a354b] focus:border-emerald-400 px-3 py-2 text-sm font-bold text-white focus:outline-none" />
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#1f2736]">
+        <button type="button" id="resetAgentOverrideBtn"
+                class="px-3 py-1.5 rounded-xl bg-[#0b0e14] hover:bg-slate-800 border border-[#1f2736] text-xs font-bold text-slate-300 cursor-pointer">
+          Rétablir prévu
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="cancelAgentEditBtn"
+                  class="px-3 py-1.5 rounded-xl bg-[#0b0e14] border border-[#1f2736] text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+            Annuler
+          </button>
+          <button type="button" id="saveAgentEditBtn"
+                  class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white cursor-pointer">
+            Enregistrer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shrink-0 text-center text-xs font-extrabold tracking-widest text-amber-300">ÉDITEUR : OMAR</div>
+
+  <div id="toastBanner" class="fixed bottom-3 left-1/2 -translate-x-1/2 bg-[#1a2233] border border-[#2d3952] text-white text-xs font-medium px-3.5 py-1.5 rounded-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+  </div>
+
+  <script>
+    if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const STORAGE_KEYS = {
+      LOGO: 'tee_work_logo_v1',
+      OVERRIDES: 'tee_conet_official_2026_overrides_v2',
+      DOC_GALLERY: 'tee_conet_doc_gallery_v1',
+      AGENT_ASSIGNMENTS: 'tee_conet_agent_assignments_v1'
+    };
+
+    const PARIS_TZ = 'Europe/Paris';
+    const PANTIN_LAT = 48.8944;
+    const PANTIN_LON = 2.4092;
+
+    const AGENTS = ['BOUMEHNA', 'FOUZI', 'HAFIANE', 'HAMID', 'SOUFYANE', 'REMPLAÇANT'];
+    const SHIFT_CYCLE_CODES = ['M', 'S', 'N', 'R', 'HD'];
+
+    function buildOfficialSchedules() {
+      const nov = {};
+      const dec = {};
+      AGENTS.forEach((ag) => {
+        nov[ag] = Array(31).fill('R');
+        dec[ag] = Array(32).fill('R');
+      });
+
+      const fillRange = (monthMap, agent, startDay, endDay, code) => {
+        for (let d = startDay; d <= endDay; d++) {
+          monthMap[agent][d] = code;
+        }
+      };
+
+      fillRange(nov, 'BOUMEHNA', 1, 4, 'M');
+      fillRange(nov, 'BOUMEHNA', 8, 12, 'N');
+      fillRange(nov, 'BOUMEHNA', 16, 20, 'HD');
+      fillRange(nov, 'BOUMEHNA', 24, 28, 'M');
+
+      fillRange(nov, 'FOUZI', 1, 2, 'N');
+      fillRange(nov, 'FOUZI', 6, 10, 'S');
+      fillRange(nov, 'FOUZI', 14, 18, 'M');
+      fillRange(nov, 'FOUZI', 22, 26, 'N');
+      fillRange(nov, 'FOUZI', 30, 30, 'S');
+
+      fillRange(nov, 'HAFIANE', 3, 7, 'N');
+      fillRange(nov, 'HAFIANE', 11, 15, 'S');
+      fillRange(nov, 'HAFIANE', 19, 23, 'M');
+      fillRange(nov, 'HAFIANE', 27, 30, 'N');
+
+      fillRange(nov, 'HAMID', 4, 8, 'M');
+      fillRange(nov, 'HAMID', 12, 16, 'N');
+      fillRange(nov, 'HAMID', 20, 24, 'S');
+      fillRange(nov, 'HAMID', 28, 30, 'M');
+
+      fillRange(nov, 'SOUFYANE', 1, 5, 'S');
+      fillRange(nov, 'SOUFYANE', 9, 13, 'M');
+      fillRange(nov, 'SOUFYANE', 17, 21, 'N');
+      fillRange(nov, 'SOUFYANE', 25, 29, 'S');
+
+      fillRange(dec, 'BOUMEHNA', 2, 6, 'N');
+      fillRange(dec, 'BOUMEHNA', 10, 14, 'S');
+      fillRange(dec, 'BOUMEHNA', 18, 22, 'M');
+      fillRange(dec, 'BOUMEHNA', 26, 30, 'N');
+
+      fillRange(dec, 'FOUZI', 1, 4, 'S');
+      fillRange(dec, 'FOUZI', 8, 12, 'M');
+      fillRange(dec, 'FOUZI', 16, 20, 'N');
+      fillRange(dec, 'FOUZI', 24, 28, 'S');
+
+      fillRange(dec, 'HAFIANE', 1, 1, 'N');
+      fillRange(dec, 'HAFIANE', 5, 9, 'S');
+      fillRange(dec, 'HAFIANE', 13, 17, 'M');
+      fillRange(dec, 'HAFIANE', 21, 25, 'N');
+      fillRange(dec, 'HAFIANE', 29, 31, 'S');
+
+      fillRange(dec, 'HAMID', 1, 2, 'M');
+      fillRange(dec, 'HAMID', 6, 10, 'N');
+      fillRange(dec, 'HAMID', 14, 18, 'S');
+      fillRange(dec, 'HAMID', 22, 26, 'M');
+      fillRange(dec, 'HAMID', 30, 31, 'N');
+
+      fillRange(dec, 'SOUFYANE', 3, 7, 'M');
+      fillRange(dec, 'SOUFYANE', 11, 15, 'N');
+      fillRange(dec, 'SOUFYANE', 19, 23, 'S');
+      fillRange(dec, 'SOUFYANE', 27, 31, 'M');
+
+      return { '2026-11': nov, '2026-12': dec };
+    }
+
+    const OFFICIAL_2026 = buildOfficialSchedules();
+    let userOverrides = loadJsonStorage(STORAGE_KEYS.OVERRIDES, {});
+    let docGalleryItems = loadJsonStorage(STORAGE_KEYS.DOC_GALLERY, []);
+    let agentAssignments = loadJsonStorage(STORAGE_KEYS.AGENT_ASSIGNMENTS, {});
+    let currentViewedDocId = null;
+    let activeAgentEditTarget = null;
+
+    let currentDayTempC = -2;
+    let situationMode = 'AUTO';
+    let activeModalTab = 'QUICK';
+
+    function loadJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJsonStorage(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        console.error('Erreur sauvegarde localStorage:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('opacity-0'), 2300);
+    }
+
+    function getParisParts(now = new Date()) {
+      const parts = new Intl.DateTimeFormat('fr-FR', {
+        timeZone: PARIS_TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(now);
+
+      const map = {};
+      for (const p of parts) {
+        if (p.type !== 'literal') map[p.type] = p.value;
+      }
+      const rawHour = Number(map.hour);
+      return {
+        year: Number(map.year),
+        month: Number(map.month),
+        day: Number(map.day),
+        hour: rawHour === 24 ? 0 : rawHour,
+        minute: Number(map.minute),
+        second: Number(map.second)
+      };
+    }
+
+    function getParisAnchorDate(dayOffset = 0, now = new Date()) {
+      const p = getParisParts(now);
+      return new Date(p.year, p.month - 1, p.day + dayOffset, 12, 0, 0, 0);
+    }
+
+    function toIsoDate(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatFrenchTitleDate(dateObj) {
+      const raw = dateObj.toLocaleDateString('fr-FR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      return raw
+        .split(' ')
+        .map((w, idx) => (idx === 0 || idx === 2 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+        .join(' ');
+    }
+
+    function getShiftKeyForParisHour(hour) {
+      const h = Number(hour) % 24;
+      if (h >= 6 && h < 14) return 'M';
+      if (h >= 14 && h < 22) return 'S';
+      return 'N';
+    }
+
+    function getShiftWindowForParisParts(p, now = new Date()) {
+      const safeHour = p.hour % 24;
+      if (safeHour >= 6 && safeHour < 14) {
+        return {
+          code: 'M',
+          label: 'Matinée 06h–14h',
+          pillClass: 'shift-pill-M',
+          startMs: Date.UTC(p.year, p.month - 1, p.day, 6, 0, 0, 0),
+          endMs: Date.UTC(p.year, p.month - 1, p.day, 14, 0, 0, 0)
+        };
+      }
+      if (safeHour >= 14 && safeHour < 22) {
+        return {
+          code: 'S',
+          label: 'Soirée 14h–22h',
+          pillClass: 'shift-pill-S',
+          startMs: Date.UTC(p.year, p.month - 1, p.day, 14, 0, 0, 0),
+          endMs: Date.UTC(p.year, p.month - 1, p.day, 22, 0, 0, 0)
+        };
+      }
+      if (safeHour >= 22) {
+        return {
+          code: 'N',
+          label: 'Nuit 22h–06h',
+          pillClass: 'shift-pill-N',
+          startMs: Date.UTC(p.year, p.month - 1, p.day, 22, 0, 0, 0),
+          endMs: Date.UTC(p.year, p.month - 1, p.day + 1, 6, 0, 0, 0)
+        };
+      }
+      return {
+        code: 'N',
+        label: 'Nuit 22h–06h',
+        pillClass: 'shift-pill-N',
+        startMs: Date.UTC(p.year, p.month - 1, p.day - 1, 22, 0, 0, 0),
+        endMs: Date.UTC(p.year, p.month - 1, p.day, 6, 0, 0, 0)
+      };
+    }
+
+    function getShiftAssignedAgents(dateObj, shiftCode) {
+      const iso = toIsoDate(dateObj);
+      const customKey = `${iso}_${shiftCode}`;
+      if (typeof agentAssignments[customKey] === 'string' && agentAssignments[customKey].trim()) {
+        return agentAssignments[customKey]
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+      return AGENTS.filter((ag) => getAgentCodeForDate(ag, dateObj) === shiftCode);
+    }
+
+    function setShiftAssignedAgentName(dateObj, shiftCode, customName) {
+      const iso = toIsoDate(dateObj);
+      const customKey = `${iso}_${shiftCode}`;
+      const cleaned = (customName || '').trim();
+      if (!cleaned) {
+        delete agentAssignments[customKey];
+      } else {
+        agentAssignments[customKey] = cleaned;
+      }
+      saveJsonStorage(STORAGE_KEYS.AGENT_ASSIGNMENTS, agentAssignments);
+    }
+
+    function resetShiftAssignedAgent(dateObj, shiftCode) {
+      const iso = toIsoDate(dateObj);
+      delete agentAssignments[`${iso}_${shiftCode}`];
+      saveJsonStorage(STORAGE_KEYS.AGENT_ASSIGNMENTS, agentAssignments);
+    }
+
+    function openAgentEditModal(dateObj, shiftCode, shiftLabel) {
+      activeAgentEditTarget = { dateObj, shiftCode, shiftLabel };
+      const currentList = getShiftAssignedAgents(dateObj, shiftCode);
+      const currentText = currentList.join(', ');
+
+      document.getElementById('agentEditContextLabel').textContent =
+        `${shiftLabel} • ${formatFrenchTitleDate(dateObj)}`;
+      document.getElementById('agentCustomNameInput').value = currentText;
+
+      const choicesWrap = document.getElementById('agentQuickChoices');
+      const presetNames = ['BOUMEHNA', 'FOUZI', 'HAFIANE', 'HAMID', 'SOUFYANE', 'REMPLAÇANT'];
+      choicesWrap.innerHTML = presetNames.map((name) => {
+        const isSelected = currentText.toUpperCase() === name.toUpperCase();
+        return `
+          <button type="button" data-quick-agent="${name}"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/60'
+                      : 'bg-[#0b0e14] text-slate-300 border-[#1f2736] hover:border-slate-500 hover:text-white'
+                  }">
+            ${name}
+          </button>
+        `;
+      }).join('');
+
+      choicesWrap.querySelectorAll('[data-quick-agent]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('agentCustomNameInput').value = btn.getAttribute('data-quick-agent');
+        });
+      });
+
+      document.getElementById('agentEditModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('agentCustomNameInput').focus(), 30);
+    }
+
+    function closeAgentEditModal() {
+      document.getElementById('agentEditModal').classList.add('hidden');
+      activeAgentEditTarget = null;
+    }
+
+    function initAgentEditModal() {
+      document.getElementById('closeAgentEditModalBtn').addEventListener('click', closeAgentEditModal);
+      document.getElementById('cancelAgentEditBtn').addEventListener('click', closeAgentEditModal);
+
+      document.getElementById('saveAgentEditBtn').addEventListener('click', () => {
+        if (!activeAgentEditTarget) return;
+        const val = document.getElementById('agentCustomNameInput').value.trim();
+        setShiftAssignedAgentName(activeAgentEditTarget.dateObj, activeAgentEditTarget.shiftCode, val);
+        renderBottomConetStrip();
+        updateClockAndShiftStatus();
+        closeAgentEditModal();
+        showToast('Agent en poste mis à jour');
+      });
+
+      document.getElementById('resetAgentOverrideBtn').addEventListener('click', () => {
+        if (!activeAgentEditTarget) return;
+        resetShiftAssignedAgent(activeAgentEditTarget.dateObj, activeAgentEditTarget.shiftCode);
+        renderBottomConetStrip();
+        updateClockAndShiftStatus();
+        closeAgentEditModal();
+        showToast('Agent prévu rétabli');
+      });
+
+      document.getElementById('agentCustomNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('saveAgentEditBtn').click();
+        }
+      });
+
+      document.getElementById('headerActiveAgentBtn').addEventListener('click', () => {
+        const p = getParisParts();
+        const win = getShiftWindowForParisParts(p);
+        openAgentEditModal(getParisAnchorDate(0), win.code, win.label);
+      });
+    }
+
+    function initLogoManager() {
+      const zone = document.getElementById('logoDropZone');
+      const input = document.getElementById('logoInput');
+      const img = document.getElementById('customLogoImg');
+      const fallback = document.getElementById('defaultTeeLogo');
+      const resetBtn = document.getElementById('resetLogoBtn');
+
+      function updateLogoDisplay() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.LOGO);
+          if (saved) {
+            img.src = saved;
+            img.classList.remove('hidden');
+            fallback.classList.add('hidden');
+            resetBtn.classList.remove('hidden');
+          } else {
+            img.removeAttribute('src');
+            img.classList.add('hidden');
+            fallback.classList.remove('hidden');
+            resetBtn.classList.add('hidden');
+          }
+        } catch (err) {
+          console.error('Erreur lecture logo:', err);
+        }
+      }
+
+      function processLogoFile(file) {
+        if (!file) return;
+        const okTypes = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'];
+        const okExt = /\.(png|jpe?g|svg|webp)$/i.test(file.name);
+        if (!okTypes.includes(file.type) && !okExt) {
+          showToast('Formats acceptés : PNG, JPG, SVG, WebP');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            localStorage.setItem(STORAGE_KEYS.LOGO, ev.target.result);
+            updateLogoDisplay();
+            showToast('Logo de poste enregistré');
+          } catch (err) {
+            showToast('Image trop lourde pour le stockage local');
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      zone.addEventListener('click', () => input.click());
+      input.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) processLogoFile(f);
+        input.value = '';
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        zone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add('border-emerald-400', 'ring-2', 'ring-emerald-400/30');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        zone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove('border-emerald-400', 'ring-2', 'ring-emerald-400/30');
+        });
+      });
+
+      zone.addEventListener('drop', (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) processLogoFile(f);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.LOGO);
+        updateLogoDisplay();
+        showToast('Logo TEE rétabli');
+      });
+
+      updateLogoDisplay();
+    }
+
+    function renderDocGalleryBar() {
+      const grid = document.getElementById('docGalleryGrid');
+      const counter = document.getElementById('docCounterLabel');
+      const count = docGalleryItems.length;
+
+      counter.textContent = count === 0
+        ? 'Aucune image importée • Cliquez sur "+ Ajouter image"'
+        : `${count} document${count > 1 ? 's' : ''} • Cliquer pour agrandir`;
+
+      const slots = [];
+      for (let i = 0; i < 3; i++) {
+        const item = docGalleryItems[i];
+        if (item) {
+          const isPdf = item.mimeType === 'application/pdf';
+          slots.push(`
+            <div data-view-doc-id="${item.id}"
+                 title="Cliquer pour ouvrir sur tout l'écran : ${item.title}"
+                 class="group relative bg-[#0b0e14] border border-[#1f2736] hover:border-emerald-400/70 rounded-xl overflow-hidden flex flex-col justify-between cursor-pointer transition">
+              <div class="flex-1 min-h-0 w-full flex items-center justify-center bg-[#080b10] overflow-hidden">
+                ${isPdf
+                  ? `<div class="flex flex-col items-center justify-center text-rose-300 p-1">
+                       <span class="text-xl font-black">PDF</span>
+                       <span class="text-[9px] text-slate-400">Document</span>
+                     </div>`
+                  : `<img src="${item.dataUrl}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />`
+                }
+              </div>
+              <div class="px-1.5 py-1 bg-[#121722] border-t border-[#1f2736] flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold text-slate-200 truncate">${item.title}</span>
+                <button type="button" data-del-doc-id="${item.id}" title="Supprimer"
+                        class="text-[10px] text-slate-400 hover:text-rose-400 font-bold px-1 cursor-pointer">✕</button>
+              </div>
+            </div>
+          `);
+        } else {
+          slots.push(`
+            <button type="button" data-upload-slot="true"
+                    class="bg-[#0b0e14]/80 hover:bg-[#0b0e14] border border-dashed border-[#2a354b] hover:border-emerald-400/60 rounded-xl p-2 flex flex-col items-center justify-center text-center gap-1 text-slate-400 hover:text-emerald-300 transition cursor-pointer">
+              <span class="text-base font-extrabold leading-none">+</span>
+              <span class="text-[10px] font-semibold leading-tight">
+                ${i === 0 ? 'Image SNCF' : 'Image Nicollin'}
+              </span>
+            </button>
+          `);
+        }
+      }
+
+      grid.innerHTML = slots.join('');
+
+      grid.querySelectorAll('[data-upload-slot]').forEach((btn) => {
+        btn.addEventListener('click', () => document.getElementById('docGalleryInput').click());
+      });
+
+      grid.querySelectorAll('[data-view-doc-id]').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-del-doc-id]')) return;
+          openImageViewer(card.getAttribute('data-view-doc-id'));
+        });
+      });
+
+      grid.querySelectorAll('[data-del-doc-id]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteDocItem(btn.getAttribute('data-del-doc-id'));
+        });
+      });
+    }
+
+    function requestViewerFullscreen() {
+      const modal = document.getElementById('imageViewerModal');
+      modal.classList.add('is-fullscreen');
+      try {
+        if (modal.requestFullscreen && !document.fullscreenElement) {
+          modal.requestFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function exitViewerFullscreen() {
+      const modal = document.getElementById('imageViewerModal');
+      modal.classList.remove('is-fullscreen');
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function openDocumentInFullscreenViewer({ id = null, title, mimeType, dataUrl, metaText = 'Aperçu tout l'écran', onReplace = null }) {
+      currentViewedDocId = id;
+      window._currentViewerReplaceCallback = onReplace;
+      document.getElementById('viewerImageTitle').textContent = title;
+      document.getElementById('viewerImageMeta').textContent = metaText;
+
+      const imgEl = document.getElementById('viewerFullImage');
+      const pdfEl = document.getElementById('viewerFullPdf');
+      const replaceBtn = document.getElementById('viewerReplaceBtn');
+      const deleteBtn = document.getElementById('viewerDeleteBtn');
+
+      if (mimeType === 'application/pdf') {
+        imgEl.classList.add('hidden');
+        imgEl.removeAttribute('src');
+        pdfEl.src = dataUrl;
+        pdfEl.classList.remove('hidden');
+      } else {
+        pdfEl.classList.add('hidden');
+        pdfEl.removeAttribute('src');
+        imgEl.src = dataUrl;
+        imgEl.classList.remove('hidden');
+      }
+
+      if (typeof onReplace === 'function') {
+        replaceBtn.classList.remove('hidden');
+        deleteBtn.classList.add('hidden');
+      } else {
+        replaceBtn.classList.add('hidden');
+        deleteBtn.classList.remove('hidden');
+      }
+
+      document.getElementById('imageViewerModal').classList.remove('hidden');
+      requestViewerFullscreen();
+    }
+
+    function closeFullscreenViewer() {
+      exitViewerFullscreen();
+      document.getElementById('imageViewerModal').classList.add('hidden');
+      document.getElementById('viewerFullPdf').removeAttribute('src');
+    }
+
+    function openImageViewer(docId) {
+      const item = docGalleryItems.find((d) => d.id === docId);
+      if (!item) return;
+      openDocumentInFullscreenViewer({
+        id: item.id,
+        title: item.title,
+        mimeType: item.mimeType,
+        dataUrl: item.dataUrl,
+        metaText: `Ajouté le ${item.addedAt} • Supervision Poste Conet 3×8`
+      });
+    }
+
+    function deleteDocItem(docId) {
+      docGalleryItems = docGalleryItems.filter((d) => d.id !== docId);
+      saveJsonStorage(STORAGE_KEYS.DOC_GALLERY, docGalleryItems);
+      renderDocGalleryBar();
+      if (currentViewedDocId === docId) {
+        closeFullscreenViewer();
+        currentViewedDocId = null;
+      }
+      showToast('Document supprimé');
+    }
+
+    function compressImageIfNeeded(file, callback) {
+      if (file.type === 'application/pdf' || file.type === 'image/svg+xml' || /\.pdf$/i.test(file.name)) {
+        const reader = new FileReader();
+        reader.onload = (ev) => callback(ev.target.result);
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1800;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL('image/jpeg', 0.86));
+        };
+        img.onerror = () => callback(ev.target.result);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function renderPdfFirstPagePreview(dataUrl, containerEl) {
+      if (!window.pdfjsLib || !dataUrl) return false;
+      try {
+        const base64Part = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+        const binaryStr = atob(base64Part);
+        const len = binaryStr.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryStr.charCodeAt(i);
+        }
+
+        const loadingTask = pdfjsLib.getDocument({ data: bytes });
+        const pdfDoc = await loadingTask.promise;
+        const page = await pdfDoc.getPage(1);
+        const viewport = page.getViewport({ scale: 0.75 });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.floor(viewport.width));
+        canvas.height = Math.max(1, Math.floor(viewport.height));
+        canvas.className = 'w-full h-full object-cover object-top pointer-events-none bg-white';
+
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        containerEl.innerHTML = '';
+        containerEl.appendChild(canvas);
+        return true;
+      } catch (err) {
+        console.warn('Aperçu PDF.js indisponible, repli iframe:', err);
+        return false;
+      }
+    }
+
+    function initDocGalleryManager() {
+      const input = document.getElementById('docGalleryInput');
+      const addBtn = document.getElementById('addDocImageBtn');
+      const dropZone = document.getElementById('docDropZone');
+
+      function handleFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+
+        files.forEach((file) => {
+          const okTypes = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp', 'application/pdf'];
+          const okExt = /\.(png|jpe?g|svg|webp|pdf)$/i.test(file.name);
+          if (!okTypes.includes(file.type) && !okExt) {
+            showToast('Formats acceptés : PNG, JPG, WebP, SVG, PDF');
+            return;
+          }
+
+          compressImageIfNeeded(file, (dataUrl) => {
+            const cleanName = file.name.replace(/\.[^/.]+$/, '');
+            const nowStr = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const resolvedMime = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : 'image/jpeg');
+            const newItem = {
+              id: `doc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              title: cleanName || 'Planning Conet',
+              mimeType: resolvedMime,
+              dataUrl,
+              addedAt: nowStr
+            };
+
+            docGalleryItems.unshift(newItem);
+            if (docGalleryItems.length > 6) {
+              docGalleryItems.length = 6;
+            }
+
+            try {
+              localStorage.setItem(STORAGE_KEYS.DOC_GALLERY, JSON.stringify(docGalleryItems));
+              renderDocGalleryBar();
+              showToast(`Document ajouté : ${newItem.title}`);
+            } catch (err) {
+              docGalleryItems.shift();
+              showToast('Espace local saturé : supprimez un ancien document');
+            }
+          });
+        });
+      }
+
+      addBtn.addEventListener('click', () => input.click());
+      input.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+        input.value = '';
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('border-emerald-400', 'ring-2', 'ring-emerald-400/30');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('border-emerald-400', 'ring-2', 'ring-emerald-400/30');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+
+      document.getElementById('closeImageViewerBtn').addEventListener('click', () => {
+        document.getElementById('viewerDeleteBtn').classList.remove('hidden');
+        closeFullscreenViewer();
+      });
+      document.getElementById('doneImageViewerBtn').addEventListener('click', () => {
+        document.getElementById('viewerDeleteBtn').classList.remove('hidden');
+        closeFullscreenViewer();
+      });
+      document.getElementById('viewerFullscreenBtn').addEventListener('click', () => {
+        const modal = document.getElementById('imageViewerModal');
+        if (document.fullscreenElement || modal.classList.contains('is-fullscreen')) {
+          exitViewerFullscreen();
+        } else {
+          requestViewerFullscreen();
+        }
+      });
+      document.getElementById('viewerReplaceBtn').addEventListener('click', () => {
+        if (typeof window._currentViewerReplaceCallback === 'function') {
+          window._currentViewerReplaceCallback();
+        }
+      });
+      document.getElementById('viewerDeleteBtn').addEventListener('click', () => {
+        if (currentViewedDocId) deleteDocItem(currentViewedDocId);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const viewer = document.getElementById('imageViewerModal');
+          if (!viewer.classList.contains('hidden')) {
+            document.getElementById('viewerDeleteBtn').classList.remove('hidden');
+            closeFullscreenViewer();
+          }
+          const agentModal = document.getElementById('agentEditModal');
+          if (!agentModal.classList.contains('hidden')) {
+            closeAgentEditModal();
+          }
+        }
+      });
+
+      document.getElementById('openFullConetFromBarBtn').addEventListener('click', () => {
+        const p = getParisParts();
+        activeModalTab = (p.month === 12) ? 'DEC' : 'NOV';
+        renderModalContent();
+        document.getElementById('planningModal').classList.remove('hidden');
+      });
+
+      renderDocGalleryBar();
+    }
+
+    function updateClockAndShiftStatus() {
+      const now = new Date();
+      const p = getParisParts(now);
+
+      document.getElementById('clockHours').textContent = String(p.hour).padStart(2, '0');
+      document.getElementById('clockMinutes').textContent = String(p.minute).padStart(2, '0');
+      document.getElementById('clockSeconds').textContent = String(p.second).padStart(2, '0');
+
+      const todayObj = new Date(p.year, p.month - 1, p.day, 12, 0, 0, 0);
+      document.getElementById('frenchDateLabel').textContent = todayObj.toLocaleDateString('fr-FR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      const win = getShiftWindowForParisParts(p, now);
+      const curUtcMs = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second, 0);
+      const totalMs = Math.max(1, win.endMs - win.startMs);
+      const elapsedMs = Math.max(0, curUtcMs - win.startMs);
+      const remSec = Math.max(0, Math.floor((win.endMs - curUtcMs) / 1000));
+
+      const remH = String(Math.floor(remSec / 3600)).padStart(2, '0');
+      const remM = String(Math.floor((remSec % 3600) / 60)).padStart(2, '0');
+      const remS = String(remSec % 60).padStart(2, '0');
+      const pct = Math.min(100, Math.max(0, Math.round((elapsedMs / totalMs) * 100)));
+
+      const pillEl = document.getElementById('headerActiveShiftPill');
+      pillEl.textContent = win.label;
+      pillEl.className = `px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-extrabold ${win.pillClass}`;
+
+      const activeAgents = getShiftAssignedAgents(getParisAnchorDate(0, now), win.code);
+      document.getElementById('headerActiveAgentName').textContent =
+        activeAgents.length > 0 ? activeAgents.join(', ') : 'Aucun';
+
+      document.getElementById('headerRelieveTimer').textContent = `${remH}:${remM}:${remS}`;
+      document.getElementById('shiftProgressLabel').textContent = `Quart : ${pct}%`;
+      document.getElementById('shiftProgressBar').style.width = `${pct}%`;
+    }
+
+    function updateSituationBadge(tempC) {
+      const box = document.getElementById('situationAlertBox');
+      const titleTag = document.getElementById('situationTitleTag');
+      const descText = document.getElementById('situationDescriptionText');
+
+      let isSituation2 = false;
+      if (situationMode === 'SIT2') {
+        isSituation2 = true;
+      } else if (situationMode === 'SIT1') {
+        isSituation2 = false;
+      } else {
+        isSituation2 = Number(tempC) < 0;
+      }
+
+      if (isSituation2) {
+        box.className = 'rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 situation-2-badge animate-frost';
+        titleTag.textContent = 'SITUATION 2';
+        descText.textContent = 'Température négative (< 0°C) — Vigilance gel / froid';
+      } else {
+        box.className = 'rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 situation-1-badge';
+        titleTag.textContent = 'SITUATION 1';
+        descText.textContent = 'Température ≥ 0°C — Conditions normales Pantin';
+      }
+    }
+
+    function getAgentCodeForDate(agent, dateObj) {
+      const iso = toIsoDate(dateObj);
+      const overrideKey = `${agent}_${iso}`;
+      if (userOverrides[overrideKey]) {
+        return userOverrides[overrideKey];
+      }
+
+      const monthKey = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}`;
+      const dayNum = dateObj.getDate();
+
+      if (OFFICIAL_2026[monthKey] && OFFICIAL_2026[monthKey][agent] && OFFICIAL_2026[monthKey][agent][dayNum]) {
+        return OFFICIAL_2026[monthKey][agent][dayNum];
+      }
+
+      if (agent === 'REMPLAÇANT') return 'R';
+      const cycleMap = {
+        BOUMEHNA: ['M', 'M', 'M', 'M', 'M', 'R', 'R', 'R', 'N', 'N', 'N', 'N', 'N', 'R', 'R', 'R', 'S', 'S', 'S', 'S', 'S', 'R', 'R', 'R'],
+        FOUZI:    ['N', 'N', 'R', 'R', 'R', 'S', 'S', 'S', 'S', 'S', 'R', 'R', 'R', 'M', 'M', 'M', 'M', 'M', 'R', 'R', 'R', 'N', 'N', 'N'],
+        HAFIANE:  ['R', 'R', 'N', 'N', 'N', 'N', 'N', 'R', 'R', 'R', 'S', 'S', 'S', 'S', 'S', 'R', 'R', 'R', 'M', 'M', 'M', 'M', 'M', 'R'],
+        HAMID:    ['R', 'R', 'R', 'M', 'M', 'M', 'M', 'M', 'R', 'R', 'R', 'N', 'N', 'N', 'N', 'N', 'R', 'R', 'R', 'S', 'S', 'S', 'S', 'S'],
+        SOUFYANE: ['S', 'S', 'S', 'S', 'S', 'R', 'R', 'R', 'M', 'M', 'M', 'M', 'M', 'R', 'R', 'R', 'N', 'N', 'N', 'N', 'N', 'R', 'R', 'R']
+      };
+      const refEpoch = new Date(2026, 10, 1, 12, 0, 0, 0);
+      const diffDays = Math.floor((dateObj - refEpoch) / 86400000);
+      const seq = cycleMap[agent] || ['R'];
+      const idx = ((diffDays % seq.length) + seq.length) % seq.length;
+      return seq[idx];
+    }
+
+    function setAgentCodeForDate(agent, dateObj, code) {
+      const iso = toIsoDate(dateObj);
+      userOverrides[`${agent}_${iso}`] = code;
+      saveJsonStorage(STORAGE_KEYS.OVERRIDES, userOverrides);
+    }
+
+    function renderConetSummaryCard(dateObj, badgeTitle, containerId, accentClass, dayOffset) {
+      const container = document.getElementById(containerId);
+      const groups = { M: [], S: [], N: [], R: [], HD: [] };
+
+      AGENTS.forEach((ag) => {
+        const code = getAgentCodeForDate(ag, dateObj);
+        if (groups[code]) groups[code].push(ag);
+        else groups.R.push(ag);
+      });
+
+      const shiftLists = {
+        M: getShiftAssignedAgents(dateObj, 'M'),
+        S: getShiftAssignedAgents(dateObj, 'S'),
+        N: getShiftAssignedAgents(dateObj, 'N')
+      };
+
+      const onDutyCount = shiftLists.M.length + shiftLists.S.length + shiftLists.N.length;
+      const restingDisplay = groups.R.filter((ag) => ag !== 'REMPLAÇANT');
+      const hdDisplay = groups.HD;
+
+      const buildShiftRow = (code, label, hoursRange, pillClass, dotClass) => {
+        const list = shiftLists[code];
+        const pillsHtml = list.length > 0
+          ? list.map((name) => `<span class="px-2 py-0.5 rounded-md font-extrabold tracking-wide ${pillClass}">${name}</span>`).join(' ')
+          : `<span class="text-slate-500 italic">Aucun agent</span>`;
+
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#121722] border border-[#1f2736] text-xs sm:text-sm">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full ${dotClass}"></span>
+              <span class="font-bold text-slate-100">${label}</span>
+              <span class="font-tabular text-[11px] text-slate-400 hidden xl:inline">${hoursRange}</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-1.5">
+              ${pillsHtml}
+              <button type="button" data-edit-shift="${code}" data-edit-label="${label}"
+                      title="Modifier l'agent de ${label}"
+                      class="px-1.5 py-0.5 rounded bg-[#0b0e14] hover:bg-slate-800 border border-[#1f2736] hover:border-emerald-400/50 text-[11px] font-bold text-emerald-300 cursor-pointer transition">
+                ✎
+              </button>
+            </div>
+          </div>
+        `;
+      };
+
+      const offParts = [];
+      if (restingDisplay.length > 0) offParts.push(`Repos : <strong class="text-slate-200">${restingDisplay.join(', ')}</strong>`);
+      if (hdDisplay.length > 0) offParts.push(`H.D : <strong class="text-lime-300">${hdDisplay.join(', ')}</strong>`);
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-1">
+          <span class="text-xs sm:text-sm font-extrabold tracking-tight ${accentClass} truncate">
+            ${badgeTitle} — ${formatFrenchTitleDate(dateObj)}
+          </span>
+          <span class="font-tabular text-xs font-bold text-slate-200 bg-[#121722] border border-[#1f2736] px-2.5 py-0.5 rounded-lg shrink-0">
+            ${onDutyCount} en poste
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-2 my-auto">
+          ${buildShiftRow('M', 'Matinée', '06h00–14h00', 'shift-pill-M', 'shift-dot-M')}
+          ${buildShiftRow('S', 'Soirée',  '14h00–22h00', 'shift-pill-S', 'shift-dot-S')}
+          ${buildShiftRow('N', 'Nuit',    '22h00–06h00', 'shift-pill-N', 'shift-dot-N')}
+        </div>
+
+        <div class="text-xs text-slate-400 truncate pt-1 border-t border-[#1f2736]">
+          ${offParts.length ? offParts.join(' • ') : 'Tous titulaires postés'}
+        </div>
+      `;
+
+      container.querySelectorAll('[data-edit-shift]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const code = btn.getAttribute('data-edit-shift');
+          const lbl = btn.getAttribute('data-edit-label');
+          openAgentEditModal(getParisAnchorDate(dayOffset), code, lbl);
+        });
+      });
+    }
+
+    function renderBottomConetStrip() {
+      renderConetSummaryCard(getParisAnchorDate(0), 'JOUR EN COURS', 'todayConetCard', 'text-emerald-400', 0);
+      renderConetSummaryCard(getParisAnchorDate(1), 'DEMAIN', 'tomorrowConetCard', 'text-sky-400', 1);
+    }
+
+    function updateModalTabStyles() {
+      const tabs = {
+        QUICK: document.getElementById('tabQuickEdit'),
+        NOV: document.getElementById('tabNovGrid'),
+        DEC: document.getElementById('tabDecGrid')
+      };
+      Object.entries(tabs).forEach(([key, btn]) => {
+        if (key === activeModalTab) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0b0e14] text-slate-300 border border-[#1f2736] hover:border-slate-500 cursor-pointer';
+        }
+      });
+    }
+
+    function getCellBadgeClasses(code) {
+      if (code === 'M') return 'shift-pill-M font-extrabold';
+      if (code === 'S') return 'shift-pill-S font-extrabold';
+      if (code === 'N') return 'shift-pill-N font-extrabold';
+      if (code === 'HD') return 'shift-pill-HD font-extrabold';
+      return 'bg-[#0b0e14] text-slate-500 border border-[#1f2736] font-semibold';
+    }
+
+    function renderQuickEditTab(container) {
+      const days = [
+        { label: 'JOUR EN COURS', date: getParisAnchorDate(0), accent: 'text-emerald-400' },
+        { label: 'DEMAIN', date: getParisAnchorDate(1), accent: 'text-sky-400' }
+      ];
+
+      let html = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+      days.forEach((dObj, dayIdx) => {
+        html += `
+          <div class="bg-[#0b0e14] border border-[#1f2736] rounded-xl p-3.5">
+            <div class="text-xs font-extrabold ${dObj.accent} mb-2.5 pb-1.5 border-b border-[#1f2736]">
+              ${dObj.label} — ${formatFrenchTitleDate(dObj.date)}
+            </div>
+            <div class="space-y-2">
+        `;
+
+        AGENTS.forEach((agent) => {
+          const curCode = getAgentCodeForDate(agent, dObj.date);
+          html += `
+            <div class="flex items-center justify-between gap-2 bg-[#121722] border border-[#1f2736] rounded-lg px-2.5 py-1.5">
+              <span class="text-xs font-bold text-white">${agent}</span>
+              <div class="flex items-center gap-1">
+                ${SHIFT_CYCLE_CODES.map((code) => {
+                  const active = curCode === code;
+                  const cls = active
+                    ? getCellBadgeClasses(code) + ' ring-1 ring-white/40'
+                    : 'bg-[#0b0e14] text-slate-400 border border-[#1f2736] hover:text-white';
+                  return `
+                    <button type="button"
+                            data-day-idx="${dayIdx}"
+                            data-agent="${agent}"
+                            data-code="${code}"
+                            class="px-2 py-0.5 rounded text-[11px] font-tabular cursor-pointer transition ${cls}">
+                      ${code}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        });
+
+        html += '</div></div>';
+      });
+      html += '</div>';
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('button[data-agent]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dayIdx = Number(btn.getAttribute('data-day-idx'));
+          const agent = btn.getAttribute('data-agent');
+          const code = btn.getAttribute('data-code');
+          const targetDate = dayIdx === 0 ? getParisAnchorDate(0) : getParisAnchorDate(1);
+          setAgentCodeForDate(agent, targetDate, code);
+          renderBottomConetStrip();
+          updateClockAndShiftStatus();
+          renderModalContent();
+        });
+      });
+    }
+
+    function renderMonthGridTab(container, year, monthIndexZeroBased, numDays) {
+      const todayIso = toIsoDate(getParisAnchorDate(0));
+      const tomorrowIso = toIsoDate(getParisAnchorDate(1));
+
+      let html = `
+        <div class="overflow-x-auto border border-[#1f2736] rounded-xl bg-[#0b0e14]">
+          <table class="w-full border-collapse text-center text-[11px]">
+            <thead>
+              <tr class="bg-[#121722] border-b border-[#1f2736]">
+                <th class="text-left px-2.5 py-2 font-extrabold text-slate-200 sticky left-0 bg-[#121722] z-10 border-r border-[#1f2736]">Agent</th>
+      `;
+
+      for (let d = 1; d <= numDays; d++) {
+        const dt = new Date(year, monthIndexZeroBased, d, 12, 0, 0, 0);
+        const iso = toIsoDate(dt);
+        const wkLetter = dt.toLocaleDateString('fr-FR', { weekday: 'narrow' }).toUpperCase();
+        const isToday = iso === todayIso;
+        const isTomorrow = iso === tomorrowIso;
+        const thHighlight = isToday
+          ? 'bg-emerald-500/20 text-emerald-300 border-b-2 border-b-emerald-400'
+          : isTomorrow
+            ? 'bg-sky-500/20 text-sky-300 border-b-2 border-b-sky-400'
+            : 'text-slate-400';
+
+        html += `
+          <th class="px-1 py-1.5 min-w-[28px] border-r border-[#1f2736]/60 ${thHighlight}">
+            <div class="text-[9px] font-bold">${wkLetter}</div>
+            <div class="font-tabular font-extrabold">${d}</div>
+          </th>
+        `;
+      }
+
+      html += `
+                <th class="px-2 py-1.5 font-extrabold text-sky-300 bg-[#121722] border-l border-[#1f2736]">Jours</th>
+                <th class="px-2 py-1.5 font-extrabold text-sky-300 bg-[#121722]">Heures</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#1f2736]/70">
+      `;
+
+      AGENTS.forEach((agent) => {
+        let workedDays = 0;
+        html += `<tr>
+          <td class="text-left px-2.5 py-1.5 font-extrabold text-white sticky left-0 bg-[#121722] z-10 border-r border-[#1f2736]">${agent}</td>
+        `;
+
+        for (let d = 1; d <= numDays; d++) {
+          const dt = new Date(year, monthIndexZeroBased, d, 12, 0, 0, 0);
+          const code = getAgentCodeForDate(agent, dt);
+          if (code === 'M' || code === 'S' || code === 'N' || code === 'HD') {
+            workedDays += 1;
+          }
+          const cellCls = getCellBadgeClasses(code);
+          html += `
+            <td class="p-0.5 border-r border-[#1f2736]/50">
+              <button type="button"
+                      data-grid-agent="${agent}"
+                      data-grid-day="${d}"
+                      title="${agent} • ${d}/${monthIndexZeroBased + 1}/${year} : ${code}"
+                      class="w-full py-1 rounded font-tabular text-[10px] cursor-pointer hover:brightness-110 ${cellCls}">
+                ${code === 'R' ? '·' : code}
+              </button>
+            </td>
+          `;
+        }
+
+        html += `
+          <td class="font-tabular font-extrabold text-white px-2 py-1 border-l border-[#1f2736]">${workedDays}</td>
+          <td class="font-tabular font-bold text-slate-300 px-2 py-1">${workedDays * 8}</td>
+        </tr>`;
+      });
+
+      html += `<tr class="bg-[#121722] font-tabular font-bold text-slate-300">
+        <td class="text-left px-2.5 py-1.5 text-slate-400 sticky left-0 bg-[#121722] z-10 border-r border-[#1f2736]">En poste</td>`;
+
+      for (let d = 1; d <= numDays; d++) {
+        const dt = new Date(year, monthIndexZeroBased, d, 12, 0, 0, 0);
+        let count = 0;
+        AGENTS.forEach((ag) => {
+          const c = getAgentCodeForDate(ag, dt);
+          if (c === 'M' || c === 'S' || c === 'N') count++;
+        });
+        html += `<td class="py-1 border-r border-[#1f2736]/50 ${count >= 4 ? 'text-emerald-400' : ''}">${count}</td>`;
+      }
+      html += `<td colspan="2" class="text-[10px] text-slate-500 px-2">3×8</td></tr>`;
+      html += '</tbody></table></div>';
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('button[data-grid-agent]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ag = btn.getAttribute('data-grid-agent');
+          const day = Number(btn.getAttribute('data-grid-day'));
+          const dt = new Date(year, monthIndexZeroBased, day, 12, 0, 0, 0);
+          const cur = getAgentCodeForDate(ag, dt);
+          const next = SHIFT_CYCLE_CODES[(SHIFT_CYCLE_CODES.indexOf(cur) + 1) % SHIFT_CYCLE_CODES.length];
+          setAgentCodeForDate(ag, dt, next);
+          renderBottomConetStrip();
+          updateClockAndShiftStatus();
+          renderModalContent();
+        });
+      });
+    }
+
+    function renderModalContent() {
+      updateModalTabStyles();
+      const body = document.getElementById('modalDynamicBody');
+      if (activeModalTab === 'QUICK') {
+        renderQuickEditTab(body);
+      } else if (activeModalTab === 'NOV') {
+        renderMonthGridTab(body, 2026, 10, 30);
+      } else {
+        renderMonthGridTab(body, 2026, 11, 31);
+      }
+    }
+
+    function initSlots() {
+      const SLOTS = [
+        { id: 'slotProg', key: 'tee_slot_prog_semaine_v1', metaKey: 'tee_slot_prog_semaine_meta_v1', label: 'Programmation semaine' },
+        { id: 'slotPlan', key: 'tee_slot_planning_mois_v1', metaKey: 'tee_slot_planning_mois_meta_v1', label: 'Planning du mois Conet' }
+      ];
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.pdf,application/pdf,image/png,image/jpeg,image/webp,image/svg+xml';
+      input.className = 'hidden';
+      document.body.appendChild(input);
+      let pending = null;
+
+      const read = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      const write = (key, val) => {
+        try { localStorage.setItem(key, val); return true; }
+        catch (e) { showToast('Fichier trop lourd pour le stockage local'); return false; }
+      };
+
+      function getSlotRecord(slot) {
+        const raw = read(slot.key);
+        if (!raw) return null;
+        const meta = loadJsonStorage(slot.metaKey, null);
+        if (meta && meta.dataUrl) return meta;
+        const isPdf = raw.startsWith('data:application/pdf');
+        return {
+          name: slot.label,
+          mimeType: isPdf ? 'application/pdf' : 'image/jpeg',
+          dataUrl: raw
+        };
+      }
+
+      function saveSlotRecord(slot, record) {
+        const okMain = write(slot.key, record.dataUrl);
+        if (!okMain) return false;
+        saveJsonStorage(slot.metaKey, record);
+        return true;
+      }
+
+      function clearSlotRecord(slot) {
+        try {
+          localStorage.removeItem(slot.key);
+          localStorage.removeItem(slot.metaKey);
+        } catch (err) {}
+      }
+
+      async function render(slot) {
+        const el = document.getElementById(slot.id);
+        const record = getSlotRecord(slot);
+        if (record) {
+          const isPdf = record.mimeType === 'application/pdf' || record.dataUrl.startsWith('data:application/pdf');
+          el.innerHTML = `
+            <div data-pdf-preview-host class="w-full h-full flex items-center justify-center overflow-hidden bg-[#080b10]">
+              ${isPdf
+                ? `<iframe src="${record.dataUrl}#page=1&view=FitH&toolbar=0&navpanes=0" class="w-full h-full border-0 pointer-events-none bg-white" title="Aperçu ${record.name}"></iframe>`
+                : `<img src="${record.dataUrl}" alt="${record.name}" class="w-full h-full object-contain pointer-events-none" />`
+              }
+            </div>
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase pointer-events-none ${
+              isPdf ? 'bg-rose-600/90 text-white' : 'bg-emerald-600/90 text-white'
+            }">${isPdf ? 'PDF' : 'IMG'}</span>
+            <button type="button" data-remove title="Retirer le fichier"
+                    class="absolute top-1 right-1 w-5 h-5 rounded bg-black/75 hover:bg-rose-700 text-slate-200 text-[10px] font-bold flex items-center justify-center cursor-pointer z-10">✕</button>
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/65 to-transparent px-1.5 py-1 flex items-center justify-between gap-1 pointer-events-none">
+              <span class="text-[9px] font-bold text-slate-100 truncate">${record.name || slot.label}</span>
+              <span class="text-[9px] font-extrabold text-sky-300 shrink-0">⛶ Plein écran</span>
+            </div>
+          `;
+          if (isPdf) {
+            const host = el.querySelector('[data-pdf-preview-host]');
+            if (host) {
+              await renderPdfFirstPagePreview(record.dataUrl, host);
+            }
+          }
+        } else {
+          el.innerHTML = `<span class="text-base font-extrabold leading-none">+</span>
+            <span class="font-semibold leading-tight mt-1">${slot.label}</span>
+            <span class="text-[9px] text-slate-500 mt-0.5">PDF ou Image</span>`;
+        }
+      }
+
+      function triggerSlotUpload(slot) {
+        pending = slot;
+        input.click();
+      }
+
+      function openSlotViewer(slot, record) {
+        openDocumentInFullscreenViewer({
+          id: null,
+          title: record.name || slot.label,
+          mimeType: record.mimeType || (record.dataUrl.startsWith('data:application/pdf') ? 'application/pdf' : 'image/jpeg'),
+          dataUrl: record.dataUrl,
+          metaText: `${slot.label} • Affichage tout l'écran`,
+          onReplace: () => triggerSlotUpload(slot)
+        });
+      }
+
+      SLOTS.forEach((slot) => {
+        const el = document.getElementById(slot.id);
+
+        ['dragenter', 'dragover'].forEach((evt) => {
+          el.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.classList.add('border-emerald-400', 'ring-2', 'ring-emerald-400/30');
+          });
+        });
+
+        ['dragleave', 'drop'].forEach((evt) => {
+          el.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.classList.remove('border-emerald-400', 'ring-2', 'ring-emerald-400/30');
+          });
+        });
+
+        el.addEventListener('drop', (e) => {
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (!f) return;
+          compressImageIfNeeded(f, (dataUrl) => {
+            const rec = {
+              name: f.name.replace(/\.[^/.]+$/, '') || slot.label,
+              mimeType: f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : 'image/jpeg'),
+              dataUrl
+            };
+            if (saveSlotRecord(slot, rec)) {
+              render(slot);
+              showToast(`${slot.label} : ${rec.name} ajouté`);
+            }
+          });
+        });
+
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('[data-remove]')) {
+            e.stopPropagation();
+            clearSlotRecord(slot);
+            render(slot);
+            showToast('Fichier retiré');
+            return;
+          }
+          const rec = getSlotRecord(slot);
+          if (rec) {
+            openSlotViewer(slot, rec);
+          } else {
+            triggerSlotUpload(slot);
+          }
+        });
+
+        render(slot);
+      });
+
+      input.addEventListener('change', () => {
+        const f = input.files && input.files[0];
+        input.value = '';
+        if (!f || !pending) return;
+        const slot = pending;
+        pending = null;
+        compressImageIfNeeded(f, (dataUrl) => {
+          const rec = {
+            name: f.name.replace(/\.[^/.]+$/, '') || slot.label,
+            mimeType: f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : 'image/jpeg'),
+            dataUrl
+          };
+          if (saveSlotRecord(slot, rec)) {
+            render(slot);
+            const modal = document.getElementById('imageViewerModal');
+            if (!modal.classList.contains('hidden')) {
+              openSlotViewer(slot, rec);
+            }
+            showToast(`${slot.label} : ${rec.name} ajouté`);
+          }
+        });
+      });
+    }
+
+    const WEATHER_SNAPSHOT = {
+      temp: 7,
+      feels: 7,
+      cond: 'Partiellement couvert',
+      icon: '🌥️',
+      hourly: [
+        ['Maint.', 7, '🌥️'], ['19:00', 6, '🌥️'], ['20:00', 4, '🌥️'],
+        ['21:00', 3, '🌙'], ['22:00', 2, '🌥️'], ['23:00', 1, '🌥️']
+      ],
+      daily: [
+        ['Dim.', 8, 1, '🌧️'], ['Lun.', 6, 0, '⛅'], ['Mar.', 6, 3, '☁️'],
+        ['Mer.', 9, 6, '☁️'], ['Jeu.', 9, 6, '⛅']
+      ]
+    };
+
+    function renderWeatherSnapshot() {
+      const w = WEATHER_SNAPSHOT;
+      currentDayTempC = w.temp;
+      document.getElementById('weatherTempNow').textContent = `${w.temp}°`;
+      document.getElementById('weatherFeelsNow').textContent = `Ressentie : ${w.feels}°`;
+      document.getElementById('weatherCondNow').textContent = w.cond;
+      document.getElementById('weatherMainIcon').textContent = w.icon;
+
+      document.getElementById('weatherHourly').innerHTML = w.hourly.map(([h, t, i]) => `
+        <div class="bg-[#0b0e14] border border-[#1f2736] rounded-lg py-1">
+          <div class="text-[10px] font-bold text-slate-400">${h}</div>
+          <div class="text-base leading-tight">${i}</div>
+          <div class="font-tabular text-xs font-bold text-white">${t}°</div>
+        </div>`).join('');
+
+      document.getElementById('weatherDaily').innerHTML = w.daily.map(([d, max, min, i]) => `
+        <div class="bg-[#0b0e14] border border-[#1f2736] rounded-xl py-1.5 text-center">
+          <div class="text-[10px] font-bold uppercase text-slate-400">${d}</div>
+          <div class="text-lg leading-tight">${i}</div>
+          <div class="font-tabular text-[11px] font-bold"><span class="text-white">${max}°</span> <span class="text-slate-500">${min}°</span></div>
+        </div>`).join('');
+
+      updateSituationBadge(currentDayTempC);
+    }
+
+    function applyOfflineWeatherFallback() { renderWeatherSnapshot(); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initLogoManager();
+      initDocGalleryManager();
+      initSlots();
+      initAgentEditModal();
+      applyOfflineWeatherFallback();
+
+      updateClockAndShiftStatus();
+      setInterval(updateClockAndShiftStatus, 1000);
+
+      renderBottomConetStrip();
+      setInterval(renderBottomConetStrip, 60000);
+
+      document.getElementById('situationOverrideSelect').addEventListener('change', (e) => {
+        situationMode = e.target.value;
+        updateSituationBadge(currentDayTempC);
+      });
+
+      const planningModal = document.getElementById('planningModal');
+      document.getElementById('openPlanningModalBtn').addEventListener('click', () => {
+        activeModalTab = 'QUICK';
+        renderModalContent();
+        planningModal.classList.remove('hidden');
+      });
+
+      document.getElementById('closePlanningModalBtn').addEventListener('click', () => planningModal.classList.add('hidden'));
+      document.getElementById('donePlanningModalBtn').addEventListener('click', () => planningModal.classList.add('hidden'));
+
+      document.getElementById('tabQuickEdit').addEventListener('click', () => {
+        activeModalTab = 'QUICK';
+        renderModalContent();
+      });
+      document.getElementById('tabNovGrid').addEventListener('click', () => {
+        activeModalTab = 'NOV';
+        renderModalContent();
+      });
+      document.getElementById('tabDecGrid').addEventListener('click', () => {
+        activeModalTab = 'DEC';
+        renderModalContent();
+      });
+
+      document.getElementById('resetPdfScheduleBtn').addEventListener('click', () => {
+        userOverrides = {};
+        agentAssignments = {};
+        localStorage.removeItem(STORAGE_KEYS.OVERRIDES);
+        localStorage.removeItem(STORAGE_KEYS.AGENT_ASSIGNMENTS);
+        renderBottomConetStrip();
+        updateClockAndShiftStatus();
+        renderModalContent();
+        showToast('Planning officiel Novembre/Décembre 2026 rétabli');
+      });
+    });
+  </script>
+</body>
+</html>
